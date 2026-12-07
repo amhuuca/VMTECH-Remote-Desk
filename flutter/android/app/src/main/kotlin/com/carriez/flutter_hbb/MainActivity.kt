@@ -265,6 +265,7 @@ class MainActivity : FlutterActivity() {
         // which must not tear down a live session.
         if (isFinishing) {
             FFI.closeAllSessions()
+            SessionKeepAliveService.setActive(this, false)
         }
         mainService?.let {
             unbindService(serviceConnection)
@@ -387,6 +388,10 @@ class MainActivity : FlutterActivity() {
                     }
                     result.success(true)
 
+                }
+                "session_keepalive" -> {
+                    SessionKeepAliveService.setActive(this, call.arguments == true)
+                    result.success(true)
                 }
                 "try_sync_clipboard" -> {
                     rdClipboardManager?.syncClipboard(true)
